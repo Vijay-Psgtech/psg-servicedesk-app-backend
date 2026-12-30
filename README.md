@@ -1,6 +1,6 @@
 # Service Desk API
 
-The JavaScript API in `Back end/src/` is the active Service Desk backend. The mobile UI and client code live in `apps/mobile/src/modules/service-desk/`. The Service Desk TypeScript API migration is maintained separately in `apps/api/`; it is not the current mobile backend. The default `dev` and `start` scripts run the active JavaScript API. Its environment example is `Back end/.env.example`.
+This package's active backend is the JavaScript API in `src/`; the default `dev` and `start` scripts run it directly. `yarn build` only checks the JavaScript entry point because this API does not need compilation. The TypeScript API is a separate migration and requires the complete monorepo, including `@servicedesk/shared` and the root `tsconfig.base.json`; it is not part of this standalone package. Use Node.js 22.12+, 24, or 26+.
 
 ## Active JavaScript API checks
 

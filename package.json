@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "dev:v1": "tsx watch src/server.ts",
     "start": "node src/server.js",
-    "prestart:v1": "pnpm --filter @servicedesk/shared build && npm run build",
+    "prestart:v1": "pnpm --filter @servicedesk/shared build && npm run build:v1",
     "start:v1": "node dist/server.js",
     "worker": "tsx src/worker.ts",
     "dev:legacy": "node --watch src/server.js",
@@ -21,12 +21,16 @@
     "sync-indexes": "pnpm --filter @servicedesk/shared build && tsx src/scripts/sync-indexes.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "typecheck:models": "tsc --noEmit -p tsconfig.models.json",
-    "build": "tsc -p tsconfig.json"
+    "build": "node --check src/server.js",
+    "build:v1": "tsc -p tsconfig.json"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
   "dependencies": {
     "@agendajs/mongo-backend": "^4.0.5",
     "@aws-sdk/client-s3": "^3.1183.0",
