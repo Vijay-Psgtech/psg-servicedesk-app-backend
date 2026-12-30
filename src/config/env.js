@@ -21,6 +21,7 @@ const schema = z.object({
     ),
   JWT_EXPIRES_IN: z.string().default('7d'),
   SMTP_URL: optionalString,
+  ALLOW_EMAIL_DISABLED_IN_PRODUCTION: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   SMTP_FROM: z.string().trim().email().default('no-reply@service-desk.local'),
   AUTH_PUBLIC_URL: z.string().url().default('http://localhost:8081'),
   BACKUP_RESTORE_VERIFIED_AT: z.string().date().optional(),
@@ -140,10 +141,17 @@ if (parsed.data.NODE_ENV === 'production' && corsOrigins.length === 0) {
 }
 
 if (parsed.data.NODE_ENV === 'production') {
-  if (!parsed.data.SMTP_URL) {
+  if (!parsed.data.SMTP_URL && !parsed.data.ALLOW_EMAIL_DISABLED_IN_PRODUCTION) {
     console.error('Invalid environment configuration:');
-    console.error({ SMTP_URL: ['Set SMTP_URL in production to enable password recovery'] });
+    console.error({
+      SMTP_URL: ['Set SMTP_URL, or explicitly set ALLOW_EMAIL_DISABLED_IN_PRODUCTION=true for staging'],
+    });
     process.exit(1);
+  }
+  if (!parsed.data.SMTP_URL && parsed.data.ALLOW_EMAIL_DISABLED_IN_PRODUCTION) {
+    console.warn(
+      'SMTP_URL is not configured; password recovery emails are disabled and reset requests require administrator handling.',
+    );
   }
   let authPublicUrl;
   try {

@@ -10,7 +10,7 @@ The default `test` command runs only the active JavaScript API tests. From the r
 
 The active API exposes `/api/v1/auth` registration, login, refresh, logout, password recovery, email verification, and current-user routes. Self-registration always creates a requester in `DEFAULT_INSTITUTION`; clients cannot choose a role. Login and recovery accept the shared `empId` field as either an employee ID or email address.
 
-Access tokens are short-lived JWTs signed with `JWT_ACCESS_SECRET`. Refresh tokens are opaque, rotated, and stored only as SHA-256 hashes. Password reset and email verification tokens are random, single-use values stored only as hashes. Configure `SMTP_URL`, `SMTP_FROM`, and `AUTH_PUBLIC_URL` to deliver verification and recovery links. Email delivery is disabled with an explicit server warning when SMTP is not configured in development; production startup requires SMTP and an HTTPS public URL.
+Access tokens are short-lived JWTs signed with `JWT_SECRET`. Password-reset tokens are single-use and stored as hashes. Configure `SMTP_URL`, `SMTP_FROM`, and `AUTH_PUBLIC_URL` to deliver recovery links. Email delivery is disabled with a warning when SMTP is missing in development. Production requires SMTP by default; for a staging deployment only, `ALLOW_EMAIL_DISABLED_IN_PRODUCTION=true` allows startup with a warning. Without SMTP, password-reset requests require administrator handling. Keep this option false in real production.
 
 ## Environment and signing key
 
@@ -84,7 +84,7 @@ The TypeScript API foundation serves `/health` and `/api/v1/*` for migration wor
 
 ## Login and password recovery
 
-Login returns the same response for unknown employee IDs and incorrect passwords. Reset requests also return a generic response and are rate limited. When SMTP is configured, the active JavaScript API sends a single-use reset link to the account email. Links expire after `PASSWORD_RESET_TTL_MINUTES` (default 60); new passwords require at least 12 characters, and successful reset invalidates existing sessions. Configure `SMTP_URL`, `SMTP_FROM`, and `AUTH_PUBLIC_URL`. Production startup requires SMTP and an HTTPS public URL. Administrator reset remains available as a fallback.
+Login returns the same response for unknown employee IDs and incorrect passwords. Reset requests also return a generic response and are rate limited. When SMTP is configured, the active JavaScript API sends a single-use reset link to the account email. Without SMTP, reset requests are queued for administrator handling. Links expire after `PASSWORD_RESET_TTL_MINUTES` (default 60); new passwords require at least 12 characters, and successful reset invalidates existing sessions. Configure `SMTP_URL`, `SMTP_FROM`, and `AUTH_PUBLIC_URL` for email delivery. Production startup requires SMTP unless the staging-only opt-in is enabled. Administrator reset remains available as a fallback.
 
 Browser sessions use an HttpOnly cookie with origin checks on state-changing requests. Native apps continue to use bearer tokens in platform secure storage. Deploy browser and API origins over HTTPS; configure exact CORS origins.
 
